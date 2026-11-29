@@ -1,55 +1,116 @@
 <!DOCTYPE html>
-<html lang="en" ng-app="MaryamApp">
+<html lang="fr">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La cuisine de Maryam</title>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=700">
-  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
-  <link rel="stylesheet" type="text/css" href="style.css">
+  <meta name="description" content="La cuisine de Maryam — Vous êtes invité chez moi ? Parcourez le menu en images et envoyez vos choix.">
+  <meta name="theme-color" content="#faf6ee">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body ng-controller="MaryamCtrl" ng-cloak>
-  <header class="container">
-    <section class="jumbotron text-center">
-      <figure class="col-sm-12">
-        <h1>La cuisine de Maryam</h1>
-        <h2 ng-if="homepage">Vous-êtes invité chez moi?</h2>
-        <h2 ng-if="homepage">A vous de choisir!</h2>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__row1">
+        <div class="brand">
+          <p class="eyebrow">Vous êtes invité chez moi ? À vous de choisir !</p>
+          <h1>La cuisine de Maryam</h1>
+        </div>
 
-        <h2 ng-if="!homepage">{{category}}</h2>
-      </figure>
-    </section>
+        <label class="search-box">
+          <span class="sr-only">Rechercher un plat</span>
+          <input type="search" id="search-input" placeholder="Chercher un plat (ex : kabab, riz, crêpe)..." autocomplete="off">
+        </label>
+
+        <div class="topbar__controls">
+          <div class="density-group" role="group" aria-label="Taille des photos">
+            <button type="button" class="density-btn" data-density="large" aria-pressed="false">Grand</button>
+            <button type="button" class="density-btn" data-density="medium" aria-pressed="true">Moyen</button>
+            <button type="button" class="density-btn" data-density="compact" aria-pressed="false">Compact</button>
+          </div>
+          <button type="button" class="picked-toggle" id="picked-filter-btn" aria-pressed="false" title="Afficher uniquement mes choix">
+            <span>Mes choix</span>
+            <span class="picked-toggle__count" id="picked-filter-count">0</span>
+          </button>
+          <button type="button" class="tray-trigger" id="open-tray-btn" command="show-modal" commandfor="tray-dialog">
+            <span>♥ Sélection</span>
+            <span class="tray-trigger__badge" id="tray-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="cat-bar" id="cat-bar" aria-label="Catégories"></nav>
+    </div>
   </header>
 
-  <!-- Home page -->
-  <section ng-if="homepage" class="container fade-transition">
-    <figure ng-repeat="(category, foods) in data" class="food">
-      <p>{{category}}</p>
-      <a ng-click="setPage(category)">
-        <img ng-src="/food/small/{{foods[0]}}.jpg"/>
-      </a>
-    </figure>
-  </section>
+  <main class="gallery-wrap">
+    <div class="gallery-meta">
+      <span id="visible-count">Chargement...</span>
+    </div>
+    <section class="gallery-grid" id="gallery-grid" data-density="medium" aria-live="polite"></section>
+  </main>
 
-  <!-- Category page -->
-  <section ng-if="!homepage" class="container fade-transition">
-    <figure ng-repeat="food in data[category]" class="food zoom">
-      <p>{{food}}</p>
-      <img ng-src="/food/small/{{food}}.jpg"/ ng-mouseover="updateImg($event)">
-    </figure>
-  </section>
+  <dialog id="cinema-dialog" class="cinema-dialog" closedby="any" aria-labelledby="cinema-title">
+    <div class="cinema">
+      <header class="cinema__head">
+        <div>
+          <p class="cinema__cat" id="cinema-cat"></p>
+          <h1 class="cinema__title" id="cinema-title"></h1>
+        </div>
+        <div class="cinema__head-actions">
+          <button type="button" class="btn-accent" id="cinema-pick-btn"></button>
+          <button type="button" class="btn-secondary" command="close" commandfor="cinema-dialog" aria-label="Fermer la visionneuse">✕ Fermer</button>
+        </div>
+      </header>
 
-  <footer class="container">
-    <a href="mailto:m.erfani@yahoo.com?Subject=My%20food%20picks">
-      <h3>Envoyez votre choix ici</h3>
-    </a>
+      <div class="cinema__stage">
+        <button type="button" class="stage-arrow stage-arrow--prev" id="cinema-prev" aria-label="Photo précédente">‹</button>
+        <img id="cinema-img" src="" alt="" width="900" height="675">
+        <button type="button" class="stage-arrow stage-arrow--next" id="cinema-next" aria-label="Photo suivante">›</button>
+      </div>
 
-    <a ng-if="!homepage" ng-click="location.path('/')">
-      <h3>Retour</h3>
-    </a>
-  </footer>
+      <div class="cinema__strip" id="cinema-strip" role="region" aria-label="Autres plats de la catégorie"></div>
+    </div>
+  </dialog>
 
-  <script type="text/javascript" src="//cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.5/angular.min.js"></script>
-  <script type="text/javascript" src="//cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.5/angular-animate.min.js"></script>
-  <script type="text/javascript" src="app.js"></script>
+  <dialog id="tray-dialog" class="tray-dialog" closedby="any" aria-labelledby="tray-title">
+    <div class="tray">
+      <header class="tray__head">
+        <div>
+          <p class="eyebrow">Votre invitation</p>
+          <h1 id="tray-title">Votre sélection en images</h1>
+        </div>
+        <button type="button" class="btn-secondary" command="close" commandfor="tray-dialog" aria-label="Fermer">✕</button>
+      </header>
+
+      <div class="tray__body" id="tray-body"></div>
+
+      <div class="tray__inputs">
+        <label>
+          <span>Votre prénom</span>
+          <input type="text" id="guest-name" placeholder="Ex : Sara, Julien...">
+        </label>
+        <label>
+          <span>Message pour Maryam</span>
+          <textarea id="guest-note" rows="2" placeholder="Préférences, allergies, nombre de convives..."></textarea>
+        </label>
+      </div>
+
+      <footer class="tray__foot">
+        <div class="tray__actions">
+          <a class="btn-accent" id="send-email-btn" href="#">Envoyer par courriel</a>
+          <button type="button" class="btn-secondary" id="copy-btn">Copier</button>
+          <button type="button" class="btn-secondary" id="share-btn">Partager</button>
+          <button type="button" class="btn-danger" id="clear-btn">Vider</button>
+        </div>
+        <p class="tray__status" id="tray-status" role="status" aria-live="polite"></p>
+      </footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

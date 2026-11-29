@@ -3,10 +3,10 @@
     "Burger de bœuf",
     "Burger de poulet",
     "Club Sandwich",
-    "Croque Monsieur",
+    "Croque-monsieur",
     "Fajita",
-    "Hot Dog",
-    "Mergueze",
+    "Hot-dog",
+    "Merguez",
     "Nachos",
     "Poutine",
     "Salade d'œuf",
@@ -14,33 +14,33 @@
     "Tacos"
   ],
 
-  "Plat du monde": [
+  "Plats du monde": [
     "Beef Stroganoff",
     "Butter Chicken",
     "Chicken Tikka Masala",
-    "Escalope Permisian",
-    "Fettucini",
+    "Escalope parmesan",
+    "Fettuccine",
     "Filet mignon et patates",
     "Gratin de champignons et croquettes de poulet",
     "Gratin de pommes de terre et croquettes de poisson",
     "Indian Cutlets",
-    "Indian lentils",
+    "Indian Lentils",
     "Lamb Saag",
-    "Lasagna",
+    "Lasagne",
     "Moussaka",
     "Pâté chinois",
     "Pâtes avec bœuf et légumes",
     "Pâtes avec poulet et brocoli",
     "Pâtes mexicaines",
     "Poulet Kentucky et légumes",
-    "Poulet Permisian",
-    "Roulet de bœuf",
+    "Poulet parmesan",
+    "Roulé de bœuf",
     "Spanakopita",
-    "Steak and Backed Potatoes",
+    "Steak and Baked Potatoes",
     "Tortellini"
   ],
 
-  "Plat sans riz": [
+  "Plats sans riz": [
     "Bandari",
     "Dizi",
     "Joojeh Kabab",
@@ -49,35 +49,35 @@
     "Kashk Bademjan",
     "Kotlet",
     "Koufteh",
-    "Koukou d'herbes",
-    "Koukou de pommes de terre",
+    "Koukou aux herbes",
+    "Koukou aux pommes de terre",
     "Mirza Ghassemi",
     "Nargessi",
     "Pâtes iraniennes",
     "Poivron farci",
     "Shami",
-    "Vigne farci"
+    "Vigne farcies"
   ],
 
-  "Riz mixe": [
+  "Riz mélangés": [
     "Estamboli Polo",
     "Gheymeh Polo",
     "Morassa Polo",
-    "Riz aux carrottes",
+    "Riz au chou",
+    "Riz aux carottes",
     "Riz aux cerises rouges",
-    "Riz aux choux",
-    "Riz aux féves",
+    "Riz aux épines-vinettes et poulet",
+    "Riz aux fèves",
     "Riz aux haricots verts",
     "Riz aux herbes et poisson",
     "Riz aux lentilles",
     "Riz aux nouilles",
-    "Riz aux petits poids",
+    "Riz aux petits pois",
     "Riz aux vesces",
-    "Riz aux vinettes et poulet",
     "Tah Chin"
   ],
 
-  "Ragoût": [
+  "Ragoûts": [
     "Bijbij",
     "Fessenjan",
     "Gheymeh",
@@ -86,52 +86,53 @@
     "Kabab Tabei",
     "Kaleh Gonjeshki",
     "Morgh Torsh",
-    "Pichak Gheymeh",
-    "Ragôut d'aubergine",
-    "Ragôut d'épinard et de prune",
-    "Ragôut d'haricot vert",
-    "Ragôut de celeri",
-    "Ragôut de champignon",
-    "Ragôut de courgette",
-    "Ragôut de gombo",
-    "Ragôut de poulet et prune",
-    "Ragôut de rhubarbe",
+    "Pichagh Gheymeh",
+    "Ragoût d'aubergines",
+    "Ragoût d'épinards et de prunes",
+    "Ragoût de céleri",
+    "Ragoût de champignons",
+    "Ragoût de courgettes",
+    "Ragoût de gombo",
+    "Ragoût de haricots verts",
+    "Ragoût de poulet et prunes",
+    "Ragoût de rhubarbe",
     "Taas Kabab"
   ],
 
-  "Dessert": [
+  "Desserts": [
     "Café glacé",
-    "Crème brulée",
+    "Crème brûlée",
     "Crêpe",
     "Ferni",
     "Gâteau au citron",
     "Gelée",
-    "Mousse chocolat",
+    "Mousse au chocolat",
     "Sholeh Zard",
-    "Tarte de poire",
-    "Tiramissu"
+    "Tarte aux poires",
+    "Tiramisu"
   ],
 
-  "Salade": [
+  "Salades": [
     "Borani",
     "Guacamole",
-    "Mastokhiar",
-    "Salade Cézar",
-    "Salade d'épinard",
+    "Mast-o-Khiar",
+    "Salade César",
+    "Salade d'épinards",
     "Salade d'orzo",
-    "Salade de bettrave",
+    "Salade de betteraves",
     "Salade de chou",
     "Salade de laitue",
-    "Salade de pomme",
+    "Salade de pommes",
+    "Salade de poulet",
     "Salade de quinoa",
     "Salade Olivier",
     "Salade Shirazi",
-    "Tabouli",
+    "Taboulé",
     "Yaourt",
     "Yaourt à l'ail"
   ],
 
-  "Soupe/Ash": [
+  "Soupes & Ash": [
     "Adassi",
     "Ash d'orge",
     "Ash de blé",
@@ -139,12 +140,12 @@
     "Ash de yaourt",
     "Ash Reshteh",
     "Ash Sholeh Ghalamkar",
-    "Borsh",
+    "Bortsch",
     "Soupe d'orge",
     "Soupe de brocoli",
-    "Soupe de carrotte",
+    "Soupe de carottes",
     "Soupe de la mariée",
-    "Soupe de poireau",
-    "Soupe de vermishel"
+    "Soupe de poireaux",
+    "Soupe de vermicelles"
   ]
 }
