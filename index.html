@@ -22,7 +22,8 @@
 
         <label class="search-box">
           <span class="sr-only">Rechercher un plat</span>
-          <input type="search" id="search-input" placeholder="Chercher un plat (ex : kabab, riz, crêpe)..." autocomplete="off">
+          <input type="search" id="search-input" placeholder="Chercher parmi 126 plats..." autocomplete="off">
+          <span class="search-count" id="visible-count" aria-live="polite">126</span>
         </label>
 
         <div class="topbar__controls">
@@ -32,7 +33,8 @@
             <button type="button" class="density-btn" data-density="compact" aria-pressed="false">Compact</button>
           </div>
           <button type="button" class="picked-toggle" id="picked-filter-btn" aria-pressed="false" title="Afficher uniquement mes choix">
-            <span>Mes choix</span>
+            <span class="picked-toggle__label-full">Mes choix</span>
+            <span class="picked-toggle__label-short">Choix</span>
             <span class="picked-toggle__count" id="picked-filter-count">0</span>
           </button>
           <button type="button" class="tray-trigger" id="open-tray-btn" command="show-modal" commandfor="tray-dialog">
@@ -47,26 +49,34 @@
   </header>
 
   <main class="gallery-wrap">
-    <div class="gallery-meta">
-      <span id="visible-count">Chargement...</span>
-    </div>
     <section class="gallery-grid" id="gallery-grid" data-density="medium" aria-live="polite"></section>
   </main>
+
+  <!-- Floating mobile selection bar shown when scrolled down with picks -->
+  <button type="button" class="floating-tray" id="floating-tray-btn" command="show-modal" commandfor="tray-dialog" hidden>
+    <span id="floating-tray-text">♥ Voir ma sélection</span>
+    <span aria-hidden="true">→</span>
+  </button>
 
   <dialog id="cinema-dialog" class="cinema-dialog" closedby="any" aria-labelledby="cinema-title">
     <div class="cinema">
       <header class="cinema__head">
-        <div>
-          <p class="cinema__cat" id="cinema-cat"></p>
+        <div class="cinema__meta">
+          <div class="cinema__cat-row">
+            <p class="cinema__cat" id="cinema-cat"></p>
+            <span class="cinema__counter" id="cinema-counter"></span>
+          </div>
           <h1 class="cinema__title" id="cinema-title"></h1>
         </div>
         <div class="cinema__head-actions">
-          <button type="button" class="btn-accent" id="cinema-pick-btn"></button>
-          <button type="button" class="btn-secondary" command="close" commandfor="cinema-dialog" aria-label="Fermer la visionneuse">✕ Fermer</button>
+          <button type="button" class="btn-accent" id="cinema-pick-btn" aria-pressed="false"></button>
+          <button type="button" class="btn-secondary cinema-close-btn" command="close" commandfor="cinema-dialog" aria-label="Fermer la visionneuse">
+            <span aria-hidden="true">✕</span><span class="cinema-close-label"> Fermer</span>
+          </button>
         </div>
       </header>
 
-      <div class="cinema__stage">
+      <div class="cinema__stage" id="cinema-stage">
         <button type="button" class="stage-arrow stage-arrow--prev" id="cinema-prev" aria-label="Photo précédente">‹</button>
         <img id="cinema-img" src="" alt="" width="900" height="675">
         <button type="button" class="stage-arrow stage-arrow--next" id="cinema-next" aria-label="Photo suivante">›</button>
@@ -81,9 +91,9 @@
       <header class="tray__head">
         <div>
           <p class="eyebrow">Votre invitation</p>
-          <h1 id="tray-title">Votre sélection en images</h1>
+          <h1 id="tray-title">Votre sélection</h1>
         </div>
-        <button type="button" class="btn-secondary" command="close" commandfor="tray-dialog" aria-label="Fermer">✕</button>
+        <button type="button" class="btn-secondary tray-close-btn" command="close" commandfor="tray-dialog" aria-label="Fermer">✕</button>
       </header>
 
       <div class="tray__body" id="tray-body"></div>
@@ -101,10 +111,10 @@
 
       <footer class="tray__foot">
         <div class="tray__actions">
-          <a class="btn-accent" id="send-email-btn" href="#">Envoyer par courriel</a>
-          <button type="button" class="btn-secondary" id="copy-btn">Copier</button>
-          <button type="button" class="btn-secondary" id="share-btn">Partager</button>
-          <button type="button" class="btn-danger" id="clear-btn">Vider</button>
+          <a class="btn-accent tray-btn-email" id="send-email-btn" href="#">Envoyer par courriel</a>
+          <button type="button" class="btn-secondary tray-btn-copy" id="copy-btn">Copier</button>
+          <button type="button" class="btn-secondary tray-btn-share" id="share-btn">Partager</button>
+          <button type="button" class="btn-danger tray-btn-clear" id="clear-btn">Vider</button>
         </div>
         <p class="tray__status" id="tray-status" role="status" aria-live="polite"></p>
       </footer>

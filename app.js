@@ -1,6 +1,12 @@
 const STORAGE_KEY = 'maryam_picks_v1';
 const RECIPIENT_EMAIL = 'm.erfani@yahoo.com';
 
+const SHORT_CATEGORY_LABELS = {
+  'Plats du monde': 'Monde',
+  'Plats sans riz': 'Sans riz',
+  'Riz mélangés': 'Riz',
+};
+
 function normalizeSearch(str) {
   if (!str) return '';
   return str
@@ -50,6 +56,7 @@ async function loadMenu() {
     }
     categories.push({
       name: categoryName,
+      shortName: SHORT_CATEGORY_LABELS[categoryName] || null,
       slug: catSlug,
       dishes: catDishes,
     });
@@ -355,6 +362,7 @@ const state = {
   density: 'medium',
   filteredDishes: [],
   cinemaIdxInFiltered: 0,
+  clearConfirmTimer: null,
 };
 
 const topbar = document.querySelector('.topbar');
@@ -365,9 +373,13 @@ const pickedFilterCount = document.getElementById('picked-filter-count');
 const galleryGrid = document.getElementById('gallery-grid');
 const visibleCount = document.getElementById('visible-count');
 const trayBadge = document.getElementById('tray-badge');
+const floatingTrayBtn = document.getElementById('floating-tray-btn');
+const floatingTrayText = document.getElementById('floating-tray-text');
 
 const cinemaDialog = document.getElementById('cinema-dialog');
+const cinemaStage = document.getElementById('cinema-stage');
 const cinemaCat = document.getElementById('cinema-cat');
+const cinemaCounter = document.getElementById('cinema-counter');
 const cinemaTitle = document.getElementById('cinema-title');
 const cinemaImg = document.getElementById('cinema-img');
 const cinemaPickBtn = document.getElementById('cinema-pick-btn');
@@ -376,6 +388,7 @@ const cinemaNext = document.getElementById('cinema-next');
 const cinemaStrip = document.getElementById('cinema-strip');
 
 const trayDialog = document.getElementById('tray-dialog');
+const trayTitle = document.getElementById('tray-title');
 const trayBody = document.getElementById('tray-body');
 const guestNameInput = document.getElementById('guest-name');
 const guestNoteInput = document.getElementById('guest-note');
@@ -385,11 +398,28 @@ const shareBtn = document.getElementById('share-btn');
 const clearBtn = document.getElementById('clear-btn');
 const trayStatus = document.getElementById('tray-status');
 
+function resetClearConfirm() {
+  if (state.clearConfirmTimer) {
+    clearTimeout(state.clearConfirmTimer);
+    state.clearConfirmTimer = null;
+  }
+  clearBtn.dataset.armed = 'false';
+  clearBtn.textContent = 'Vider';
+}
+
 for (const dlg of [cinemaDialog, trayDialog]) {
   installDialogLightDismissFallback(dlg);
   dlg.addEventListener('close', () => {
     dlg.returnValue = '';
+    if (dlg === trayDialog) resetClearConfirm();
   });
+}
+
+function updateFloatingTrayVisibility() {
+  const total = selectionStore.getTotalPicked();
+  floatingTrayText.textContent = `♥ ${total} plat${total > 1 ? 's' : ''} — Voir`;
+  const scrolledDown = window.scrollY > 90;
+  floatingTrayBtn.hidden = !(total > 0 && scrolledDown);
 }
 
 if (topbar && !CSS.supports('container-type', 'scroll-state')) {
@@ -401,12 +431,16 @@ if (topbar && !CSS.supports('container-type', 'scroll-state')) {
         0,
         Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
       );
-      if (y === lastY) return;
-      topbar.classList.toggle('is-hidden', y > lastY && y > topbar.offsetHeight);
-      lastY = y;
+      if (y !== lastY) {
+        topbar.classList.toggle('is-hidden', y > lastY && y > topbar.offsetHeight);
+        lastY = y;
+      }
+      updateFloatingTrayVisibility();
     },
     { passive: true }
   );
+} else {
+  window.addEventListener('scroll', updateFloatingTrayVisibility, { passive: true });
 }
 
 document.addEventListener('keydown', (e) => {
@@ -450,15 +484,25 @@ function renderCats() {
   catBar.textContent = '';
 
   const items = [
-    { slug: 'ALL', label: 'Tout', picked: 0 },
+    { slug: 'ALL', label: 'Tout', shortLabel: null, picked: 0 },
     ...state.menu.categories.map((c) => ({
       slug: c.slug,
       label: c.name,
+      shortLabel: c.shortName,
       picked: c.dishes.filter((d) => selectionStore.isPicked(d.name)).length,
     })),
   ];
 
   for (const item of items) {
+    const labelNode = item.shortLabel
+      ? el(
+          'span',
+          {},
+          el('span', { className: 'cat-label-full' }, item.label),
+          el('span', { className: 'cat-label-short' }, item.shortLabel)
+        )
+      : el('span', {}, item.label);
+
     catBar.appendChild(
       el(
         'button',
@@ -472,7 +516,7 @@ function renderCats() {
             renderGallery();
           },
         },
-        el('span', {}, item.label),
+        labelNode,
         item.picked > 0 ? el('span', { className: 'cat-chip__dot' }, String(item.picked)) : null
       )
     );
@@ -482,7 +526,7 @@ function renderCats() {
 function renderGallery() {
   state.filteredDishes = computeFiltered();
   galleryGrid.textContent = '';
-  visibleCount.textContent = `${state.filteredDishes.length} plat${state.filteredDishes.length > 1 ? 's' : ''}`;
+  visibleCount.textContent = String(state.filteredDishes.length);
 
   if (state.filteredDishes.length === 0) {
     galleryGrid.appendChild(
@@ -576,44 +620,58 @@ function syncCinema() {
   const dish = state.filteredDishes[state.cinemaIdxInFiltered];
   if (!dish) return;
   cinemaCat.textContent = dish.category;
+  cinemaCounter.textContent = `${state.cinemaIdxInFiltered + 1} / ${state.filteredDishes.length}`;
   cinemaTitle.textContent = dish.name;
   cinemaImg.src = dish.fullUrl;
   cinemaImg.alt = dish.name;
 
   const picked = selectionStore.isPicked(dish.name);
-  cinemaPickBtn.textContent = picked ? '♥ Dans ma sélection (Retirer)' : '♡ Ajouter à ma sélection';
+  cinemaPickBtn.setAttribute('aria-pressed', String(picked));
+  cinemaPickBtn.textContent = picked ? '♥ Sélectionné' : '♡ Choisir';
 
   cinemaStrip.textContent = '';
   const sameCat = state.menu.categories.find((c) => c.slug === dish.categorySlug)?.dishes || [];
+  let activeThumbBtn = null;
+
   for (const item of sameCat) {
-    cinemaStrip.appendChild(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'strip-thumb',
-          'aria-current': item.name === dish.name ? 'true' : undefined,
-          title: item.name,
-          onClick: () => {
-            const found = state.filteredDishes.findIndex((d) => d.name === item.name);
-            if (found >= 0) {
-              state.cinemaIdxInFiltered = found;
-            } else {
-              state.activeCat = 'ALL';
-              state.pickedOnly = false;
-              state.search = '';
-              searchInput.value = '';
-              pickedFilterBtn.setAttribute('aria-pressed', 'false');
-              renderCats();
-              renderGallery();
-              state.cinemaIdxInFiltered = state.filteredDishes.findIndex((d) => d.name === item.name);
-            }
-            syncCinema();
-          },
+    const isCurrent = item.name === dish.name;
+    const btn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'strip-thumb',
+        'aria-current': isCurrent ? 'true' : undefined,
+        title: item.name,
+        onClick: () => {
+          const found = state.filteredDishes.findIndex((d) => d.name === item.name);
+          if (found >= 0) {
+            state.cinemaIdxInFiltered = found;
+          } else {
+            state.activeCat = 'ALL';
+            state.pickedOnly = false;
+            state.search = '';
+            searchInput.value = '';
+            pickedFilterBtn.setAttribute('aria-pressed', 'false');
+            renderCats();
+            renderGallery();
+            state.cinemaIdxInFiltered = state.filteredDishes.findIndex((d) => d.name === item.name);
+          }
+          syncCinema();
         },
-        el('img', { src: item.thumbUrl, alt: item.name, width: '68', height: '50' })
-      )
+      },
+      el('img', { src: item.thumbUrl, alt: item.name, width: '64', height: '48' })
     );
+    if (isCurrent) activeThumbBtn = btn;
+    cinemaStrip.appendChild(btn);
+  }
+
+  if (activeThumbBtn) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    activeThumbBtn.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
   }
 }
 
@@ -639,6 +697,32 @@ cinemaPickBtn.addEventListener('click', () => {
   syncCinema();
 });
 
+// Touch / pointer swipe navigation inside Cinema Lightbox
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeActive = false;
+
+cinemaStage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  swipeActive = true;
+  swipeStartX = e.clientX;
+  swipeStartY = e.clientY;
+});
+
+cinemaStage.addEventListener('pointerup', (e) => {
+  if (!swipeActive) return;
+  swipeActive = false;
+  const dx = e.clientX - swipeStartX;
+  const dy = e.clientY - swipeStartY;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    stepCinema(dx < 0 ? 1 : -1);
+  }
+});
+
+cinemaStage.addEventListener('pointercancel', () => {
+  swipeActive = false;
+});
+
 cinemaDialog.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') {
     e.preventDefault();
@@ -658,23 +742,33 @@ cinemaDialog.addEventListener('keydown', (e) => {
 function renderTray() {
   if (!state.menu) return;
   trayBody.textContent = '';
-  const groups = selectionStore.getPickedByCategory(state.menu);
+  const total = selectionStore.getTotalPicked();
+  trayTitle.textContent = total > 0 ? `Votre sélection (${total})` : 'Votre sélection';
 
-  if (groups.length === 0) {
+  const groups = selectionStore.getPickedByCategory(state.menu);
+  const isEmpty = groups.length === 0;
+
+  copyBtn.disabled = isEmpty;
+  shareBtn.disabled = isEmpty;
+  clearBtn.disabled = isEmpty;
+
+  if (isEmpty) {
     trayBody.appendChild(
       el('p', { className: 'empty-msg' }, 'Aucun plat choisi pour le moment. Cliquez sur ♡ sur une photo !')
     );
     sendEmailBtn.href = '#';
+    sendEmailBtn.setAttribute('aria-disabled', 'true');
     return;
   }
 
+  sendEmailBtn.removeAttribute('aria-disabled');
   sendEmailBtn.href = buildMailtoUrl(state.menu, {
     guestName: guestNameInput.value,
     note: guestNoteInput.value,
   });
 
-  const grid = el('div', { className: 'tray-grid' });
   for (const group of groups) {
+    const grid = el('div', { className: 'tray-grid' });
     for (const item of group.items) {
       grid.appendChild(
         el(
@@ -698,13 +792,31 @@ function renderTray() {
         )
       );
     }
+    trayBody.appendChild(
+      el(
+        'section',
+        { className: 'tray-group' },
+        el('h2', {}, `${group.category} (${group.items.length})`),
+        grid
+      )
+    );
   }
-  trayBody.appendChild(grid);
 }
 
-document.getElementById('open-tray-btn').addEventListener('click', () => {
-  trayStatus.textContent = '';
-  renderTray();
+for (const btn of [document.getElementById('open-tray-btn'), floatingTrayBtn]) {
+  btn.addEventListener('click', () => {
+    trayStatus.textContent = '';
+    resetClearConfirm();
+    renderTray();
+  });
+}
+
+sendEmailBtn.addEventListener('click', (e) => {
+  if (selectionStore.getTotalPicked() === 0) {
+    e.preventDefault();
+    return;
+  }
+  trayStatus.textContent = "Ouverture de votre messagerie… Sinon, utilisez Copier ou Partager.";
 });
 
 for (const inp of [guestNameInput, guestNoteInput]) {
@@ -728,7 +840,7 @@ copyBtn.addEventListener('click', async () => {
     guestName: guestNameInput.value,
     note: guestNoteInput.value,
   });
-  trayStatus.textContent = 'Sélection copiée !';
+  trayStatus.textContent = 'Sélection copiée dans le presse-papiers !';
 });
 
 shareBtn.addEventListener('click', async () => {
@@ -737,10 +849,22 @@ shareBtn.addEventListener('click', async () => {
     guestName: guestNameInput.value,
     note: guestNoteInput.value,
   });
-  trayStatus.textContent = res.method === 'clipboard-url' ? 'Lien copié !' : 'Partagé !';
+  if (res.method === 'clipboard-url') {
+    trayStatus.textContent = 'Lien de partage copié !';
+  } else if (res.method === 'webshare') {
+    trayStatus.textContent = 'Sélection partagée !';
+  }
 });
 
 clearBtn.addEventListener('click', () => {
+  if (selectionStore.getTotalPicked() === 0) return;
+  if (clearBtn.dataset.armed !== 'true') {
+    clearBtn.dataset.armed = 'true';
+    clearBtn.textContent = 'Confirmer ?';
+    state.clearConfirmTimer = setTimeout(resetClearConfirm, 3500);
+    return;
+  }
+  resetClearConfirm();
   selectionStore.clear();
   trayStatus.textContent = 'Sélection vidée.';
 });
@@ -753,6 +877,7 @@ searchInput.addEventListener('input', () => {
 async function init() {
   state.menu = await loadMenu();
   selectionStore.importPicksFromHash(state.menu);
+  searchInput.placeholder = `Chercher parmi ${state.menu.dishes.length} plats...`;
 
   const savedGuest = selectionStore.getGuestInfo();
   guestNameInput.value = savedGuest.guestName;
@@ -762,6 +887,7 @@ async function init() {
     const total = selectionStore.getTotalPicked();
     trayBadge.textContent = String(total);
     pickedFilterCount.textContent = String(total);
+    updateFloatingTrayVisibility();
     renderCats();
     renderGallery();
     if (cinemaDialog.open) syncCinema();
