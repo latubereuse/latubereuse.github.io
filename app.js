@@ -4,7 +4,6 @@ const RECIPIENT_EMAIL = 'm.erfani@yahoo.com';
 const SHORT_CATEGORY_LABELS = {
   'Plats du monde': 'Monde',
   'Plats sans riz': 'Sans riz',
-  'Riz mélangés': 'Riz',
 };
 
 function normalizeSearch(str) {
@@ -259,6 +258,18 @@ function buildMailtoUrl(menu, opts = {}) {
   return `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+function buildRecipeMailtoUrl(dish) {
+  const subject = `Demande de recette — ${dish.name}`;
+  const body = [
+    'Bonjour Maryam,',
+    '',
+    `J'aimerais beaucoup avoir ta recette pour : ${dish.name} (${dish.category}).`,
+    '',
+    'Merci beaucoup !',
+  ].join('\n');
+  return `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 async function copySelection(menu, opts = {}) {
   const text = formatSelectionText(menu, opts);
   if (navigator.clipboard?.writeText) {
@@ -386,6 +397,7 @@ const cinemaPickBtn = document.getElementById('cinema-pick-btn');
 const cinemaPrev = document.getElementById('cinema-prev');
 const cinemaNext = document.getElementById('cinema-next');
 const cinemaStrip = document.getElementById('cinema-strip');
+const cinemaRecipeBtn = document.getElementById('cinema-recipe-btn');
 
 const trayDialog = document.getElementById('tray-dialog');
 const trayTitle = document.getElementById('tray-title');
@@ -628,6 +640,7 @@ function syncCinema() {
   const picked = selectionStore.isPicked(dish.name);
   cinemaPickBtn.setAttribute('aria-pressed', String(picked));
   cinemaPickBtn.textContent = picked ? '♥ Sélectionné' : '♡ Choisir';
+  cinemaRecipeBtn.href = buildRecipeMailtoUrl(dish);
 
   cinemaStrip.textContent = '';
   const sameCat = state.menu.categories.find((c) => c.slug === dish.categorySlug)?.dishes || [];

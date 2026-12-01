@@ -577,6 +577,54 @@ dialog::backdrop {
 .strip-thumb[aria-current="true"] { border-color: var(--saffron); opacity: 1; }
 .strip-thumb img { width: 64px; height: 48px; object-fit: cover; display: block; }
 
+.cinema__foot {
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.cinema__recipe-link {
+  color: var(--saffron-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cinema__recipe-link:hover {
+  text-decoration: underline;
+}
+
+/* Site footer */
+.site-footer {
+  max-width: 1400px;
+  margin: 8px auto 0;
+  padding: 18px 20px 8px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a {
+  color: var(--saffron-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
 /* Selection Tray */
 .tray { display: flex; flex-direction: column; max-height: calc(100dvh - 20px); }
 .tray__head {
@@ -819,6 +867,9 @@ button:disabled {
 @media (max-width: 560px) {
   .cat-label-full { display: none; }
   .cat-label-short { display: inline; }
+  .cat-chip { padding: 5px 7px; font-size: 0.73rem; }
+
+  .site-footer { padding: 14px 12px 6px; font-size: 0.82rem; }
 
   .gallery-wrap { padding: 12px 12px 24px; }
   .gallery-grid {

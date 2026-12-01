@@ -52,6 +52,13 @@
     <section class="gallery-grid" id="gallery-grid" data-density="medium" aria-live="polite"></section>
   </main>
 
+  <footer class="site-footer">
+    <p>
+      Envie de cuisiner un de ces plats ? Les recettes sont disponibles sur demande —
+      <a href="mailto:m.erfani@yahoo.com?subject=Demande%20de%20recette%20%E2%80%94%20La%20cuisine%20de%20Maryam">Demander une recette par courriel</a>
+    </p>
+  </footer>
+
   <!-- Floating mobile selection bar shown when scrolled down with picks -->
   <button type="button" class="floating-tray" id="floating-tray-btn" command="show-modal" commandfor="tray-dialog" hidden>
     <span id="floating-tray-text">♥ Voir ma sélection</span>
@@ -83,6 +90,11 @@
       </div>
 
       <div class="cinema__strip" id="cinema-strip" role="region" aria-label="Autres plats de la catégorie"></div>
+
+      <div class="cinema__foot">
+        <span>Recette disponible sur demande ·</span>
+        <a id="cinema-recipe-btn" class="cinema__recipe-link" href="#">Demander la recette →</a>
+      </div>
     </div>
   </dialog>
 
@@ -105,7 +117,7 @@
         </label>
         <label>
           <span>Message pour Maryam</span>
-          <textarea id="guest-note" rows="2" placeholder="Préférences, allergies, nombre de convives..."></textarea>
+          <textarea id="guest-note" rows="2" placeholder="Préférences, allergies, demande de recette..."></textarea>
         </label>
       </div>
 
